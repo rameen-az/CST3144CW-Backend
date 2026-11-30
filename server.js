@@ -4,10 +4,15 @@ const express= require('express');
 const {MongoClient}= require('mongodb');
 const path= require('path');
 const fs = require('fs');
+const cors= require('cors');
 require('dotenv').config();
 
 // express applciation
 const app= express();
+
+//to allow requests from the frontend and prevent Access-Control-Allow-Origin error
+app.use(cors());
+
 // allows the server to read JSON data
 app.use(express.json());
 
@@ -50,6 +55,24 @@ app.get('/lessons', async function(request, response){
     }
 })
 
+//POST route for storing order information
+app.post('/orders', async function(request, response) {
+    try {
+        //first we get the order details sent by the frontend
+        const order= request.body;
+
+        //add to the orders collection
+        const result= await db.collection('orders').insertOne(order);
+        response.status(201).json({message: 'Order added successfully',
+            orderID: result.insertedId
+        });
+
+     }catch (error){
+        console.log('Error adding order: ', error);
+        response.status(500).send('Error adding order');
+     }
+});
+
 //error handling for files that can not be found
 app.use(function(request, response) {
     response.status(404).send("File not Found!")
@@ -69,10 +92,10 @@ async function connectToDatabase() {
         await client.connect();
         console.log("Connected to MongoDB!");
 
-        db= client.db("OffSyallabus");
+        db= client.db("OffSyllabus");
 
-        app.listen(3000, () => {
-            console.log("Server is running on port 3000");
+        app.listen(5500, () => {
+            console.log("Server is running on port 5500");
         });
     } catch (error) {
         console.log("Error connecting to MongoDB", error);
