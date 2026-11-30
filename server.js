@@ -9,6 +9,11 @@ const app= express();
 // allows the server to read JSON data
 app.use(express.json());
 
+//logger middleware
+app.use((request, response, next) => {
+    console.log(request.method + " request received at " + request.url);
+    next();
+});
 
 //the connection string is retrieved from .env
 const uri= process.env.MONGODB_URI;
