@@ -2,6 +2,8 @@
 // importing the required packages
 const express= require('express');
 const {MongoClient}= require('mongodb');
+const path= require('path');
+const fs = require('fs');
 require('dotenv').config();
 
 // express applciation
@@ -13,6 +15,31 @@ app.use(express.json());
 app.use((request, response, next) => {
     console.log(request.method + " request received at " + request.url);
     next();
+});
+
+//static file middleware to serve lesson images
+app.use(function(request, response, next) {
+    var filePath= path.join(__dirname, "static", request.url);
+    // joins the current directory, static folder and requested url to create the file path
+    //the built in fs.stat gets information about the file
+    fs.stat(filePath, function(error, fileInfo){
+        if (error) {
+            next();
+            return; // if an error occurs,  it moves to the next middleware
+        }
+
+        //checks whether requested url is an actual file
+        if(fileInfo.isFile())
+            response.sendFile(filePath); //if so it sends it to the browser
+        else
+            next(); //if not it is handled by the next middleware
+    });
+
+});
+
+//error handling for files that can not be found
+app.use(function(request, response) {
+    response.status(404).send("File not Found!")
 });
 
 //the connection string is retrieved from .env
