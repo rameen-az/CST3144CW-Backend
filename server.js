@@ -37,6 +37,19 @@ app.use(function(request, response, next) {
 
 });
 
+//GET route to retrieve all lessons
+app.get('/lessons', async function(request, response){
+    try{
+        //find all lessons stored in the database
+        const lessons= await db.collection('lessons').find({}).toArray();
+        //sending as a json response
+        response.send(lessons);
+    } catch (error){
+        console.log("Error retrieving lessons: ", error);
+        response.status(500).send("Error Retrieving lessons");
+    }
+})
+
 //error handling for files that can not be found
 app.use(function(request, response) {
     response.status(404).send("File not Found!")
