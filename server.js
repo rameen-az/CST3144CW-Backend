@@ -60,18 +60,11 @@ app.post('/orders', async function(request, response) {
     try {
         //first we get the order details sent by the frontend
         const order= request.body;
-
+        // console.log("Order received: ", order);
+        
         //add to the orders collection
         const result= await db.collection('orders').insertOne(order);
-        //looping through all the lessons in the order
-        for (var i=0; i<order.lessons.length; i++){
-            var lessons= order.lessons[i];
-            //updating the stock of each lesson in the order
-            await db.collection('lessons').updateOne(
-                { id: lessons.lessonID },
-                { $inc: { availableInventory: -lessons.quantity } }
-            );
-        } //success response
+        //success response
         response.status(201).json({ 
             message: 'Order added successfully',
             orderId: result.insertedId 
@@ -80,6 +73,26 @@ app.post('/orders', async function(request, response) {
     }catch (error){
         console.log('Error adding order: ', error);
         response.status(500).send('Error adding order');
+    }
+});
+
+app.put('/lessons/:id', async function(request, response) {
+    try{
+        const lessonId= parseInt(request.params.id);
+        const updatedLesson= request.body;
+        
+        const result= await db.collection('lessons').updateOne(
+            {id: lessonId},
+            {$set: updatedLesson}
+        );
+        if (result.matchedCount === 0) {
+            response.status(404).send('Lesson not found');
+        } else {
+            response.json({message: 'Lesson updated successfully'});
+        }
+    } catch (error) {
+        console.log('Error updating lesson: ', error);
+        response.status(500).send('Error updating lesson');
     }
 });
 
