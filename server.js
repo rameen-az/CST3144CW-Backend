@@ -63,14 +63,24 @@ app.post('/orders', async function(request, response) {
 
         //add to the orders collection
         const result= await db.collection('orders').insertOne(order);
-        response.status(201).json({message: 'Order added successfully',
-            orderID: result.insertedId
+        //looping through all the lessons in the order
+        for (var i=0; i<order.lessons.length; i++){
+            var lessons= order.lessons[i];
+            //updating the stock of each lesson in the order
+            await db.collection('lessons').updateOne(
+                { id: lessons.lessonID },
+                { $inc: { availableInventory: -lessons.quantity } }
+            );
+        } //success response
+        response.status(201).json({ 
+            message: 'Order added successfully',
+            orderId: result.insertedId 
         });
 
-     }catch (error){
+    }catch (error){
         console.log('Error adding order: ', error);
         response.status(500).send('Error adding order');
-     }
+    }
 });
 
 //error handling for files that can not be found
@@ -87,7 +97,7 @@ const client= new MongoClient(uri);
 //defining database variable
 let db;
 
-async function connectToDatabase() {
+async function connectToServer() {
     try {
         await client.connect();
         console.log("Connected to MongoDB!");
@@ -102,4 +112,4 @@ async function connectToDatabase() {
     }
 }
 
-connectToDatabase();
+connectToServer();
