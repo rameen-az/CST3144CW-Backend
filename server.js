@@ -55,13 +55,39 @@ app.get('/lessons', async function(request, response){
     }
 })
 
+//GET route for search functionality
+app.get('/lessons/search/:searchItem', async function(request, response){
+    try{
+        const searchItem= request.params.searchItem;
+
+        //retrieving all lessons from the database
+        const lessons= await db.collection('lessons').find({}).toArray();
+        
+        //filter based on the search query
+        const filtered= lessons.filter(function(lesson){
+            return lesson.title.includes(searchItem) ||
+                   lesson.description.includes(searchItem) ||
+                   lesson.location.includes(searchItem) ||
+                   lesson.instructor.includes(searchItem) ||
+                   lesson.price.toString().includes(searchItem) ||
+                   lesson.availableInventory.toString().includes(searchItem);
+        });
+
+        //send matching results as JSON response
+        response.send(filtered);
+    } catch (error) {
+        console.log("Error searching lessons: ", error);
+        response.status(500).send("Error searching lessons");
+    }
+});
+
 //POST route for storing order information
 app.post('/orders', async function(request, response) {
     try {
         //first we get the order details sent by the frontend
         const order= request.body;
         // console.log("Order received: ", order);
-        
+
         //add to the orders collection
         const result= await db.collection('orders').insertOne(order);
         //success response
