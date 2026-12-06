@@ -55,6 +55,46 @@ app.get('/lessons', async function(request, response){
     }
 })
 
+//get route for teachers information
+app.get('/teachers', async function(request, response) {
+    try{
+        const teachers =await db.collection('teachers').find({}).toArray();
+        response.send(teachers);
+
+    } catch (error){
+        console.log("Error retrieving teachers: ", error);
+        response.status(500).send("Error retrieving teachers");
+    }
+});
+
+//GET route to retrieve all the lessons taught by the selected teacher
+app.get('/teachers/:teacherID/lessons', async function(request, response){
+    try{
+        //retrieve the teacherID from the request 
+        const teacherID= parseInt(request.params.teacherID);
+        //find the teacher in the database
+        const teacher= await db.collection('teachers').findOne({teacherID: teacherID});
+
+        if (!teacher) {
+            response.status(404).send("Teacher not found");
+            return;
+        }
+        const lessons=[];
+        for (let i=0; i<teacher.lessons.length; i++){
+            const lesson= await db.collection('lessons').findOne(
+                {id: teacher.lessons[i]});
+            if (lesson) {
+                lessons.push(lesson);
+            }
+        }
+        response.send(lessons);
+
+    } catch (error) {
+        console.log("Error retrieving lessons for teacher: ", error);
+        response.status(500).send("Error retrieving lessons for teacher");
+    }
+});
+
 //GET route for search functionality
 app.get('/lessons/search/:searchItem', async function(request, response){
     try{
