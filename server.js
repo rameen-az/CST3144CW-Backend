@@ -29,6 +29,7 @@ app.use(function(request, response, next) {
     //the built in fs.stat gets information about the file
     fs.stat(filePath, function(error, fileInfo){
         if (error) {
+            console.Console.log("Error retrieving file: ", error);
             next();
             return; // if an error occurs,  it moves to the next middleware
         }
@@ -37,6 +38,7 @@ app.use(function(request, response, next) {
         if(fileInfo.isFile())
             response.sendFile(filePath); //if so it sends it to the browser
         else
+            console.log("Requested file is not a file: ", filePath);
             next(); //if not it is handled by the next middleware
     });
 
