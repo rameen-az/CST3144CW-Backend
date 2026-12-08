@@ -18,7 +18,8 @@ app.use(express.json());
 
 //logger middleware
 app.use((request, response, next) => {
-    console.log(request.method + " request received at " + request.url);
+    const date= new Date();
+    console.log(date + " - " + request.method + " request received at " + request.url);
     next();
 });
 
