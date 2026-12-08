@@ -24,6 +24,11 @@ app.use((request, response, next) => {
 
 //static file middleware to serve lesson images
 app.use(function(request, response, next) {
+    //checks whether the request is for an image otherwsie it ignores
+    if (!request.url.startsWith('/images/')) {
+        next();
+        return;
+    }
     var filePath= path.join(__dirname, "static", request.url);
     // joins the current directory, static folder and requested url to create the file path
     //the built in fs.stat gets information about the file
@@ -33,16 +38,15 @@ app.use(function(request, response, next) {
             next();
             return; // if an error occurs,  it moves to the next middleware
         }
-
         //checks whether requested url is an actual file
-        if(fileInfo.isFile())
+        if(fileInfo.isFile()) {
             response.sendFile(filePath); //if so it sends it to the browser
-        else
+        } else {
             console.log("Requested file is not a file: ", filePath);
-            next(); //if not it is handled by the next middleware
-    });
-
-});
+            next();
+        } //if not it is handled by the next middleware
+        });
+        });
 
 //GET route to retrieve all lessons
 app.get('/lessons', async function(request, response){
