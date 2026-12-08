@@ -162,6 +162,39 @@ app.put('/lessons/:id', async function(request, response) {
     }
 });
 
+app.get('/enrolment/:lessonId', async function(request,response){
+    try{
+        const lessonId= parseInt(request.params.lessonId);
+
+        const lesson= await db.collection('lessons').findOne({id: lessonId});
+        if(!lesson){
+            response.status(404).send('Lesson not found');
+            return;
+        } 
+        const orders= await db.collection('orders').find({}).toArray();
+        let enrolment=0;
+        //loop through all orders
+        
+        for (let i=0; i<orders.length; i++){
+            //prevents crash if one of the order documents does not have a lessons array
+            if (orders[i].lessons) {
+            //loop through the lessons in each order
+            for (let j=0; j<orders[i].lessons.length; j++){
+                //check whether the lesson id matches
+                if (orders[i].lessons[j].lessonID === lessonId){
+                    enrolment += orders[i].lessons[j].quantity;
+                }
+            }
+            }
+        }
+        //sedn the total enrolment number
+        response.json(enrolment);
+    } catch (error){
+        console.log('Error retrieving enrolment: ', error);
+        response.status(500).send('Error retrieving enrolment');
+    }
+})
+
 //error handling for files that can not be found
 app.use(function(request, response) {
     response.status(404).send("File not Found!")
