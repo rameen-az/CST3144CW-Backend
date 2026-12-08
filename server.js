@@ -216,8 +216,10 @@ async function connectToServer() {
 
         db= client.db("OffSyllabus");
 
-        app.listen(5500, () => {
-            console.log("Server is running on port 5500");
+        const PORT= process.env.PORT;
+
+        app.listen(PORT, function(){
+            console.log("Server is running on port " + PORT);
         });
     } catch (error) {
         console.log("Error connecting to MongoDB", error);
