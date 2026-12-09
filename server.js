@@ -19,7 +19,8 @@ app.use(express.json());
 //logger middleware
 app.use((request, response, next) => {
     const date= new Date();
-    console.log(date + " - " + request.method + " request received at " + request.url);
+    const uaeTime= date.toLocaleString('en-US', {timeZone: 'Asia/Dubai'});
+    console.log(uaeTime + " - " + request.method + " request received at " + request.url);
     next();
 });
 
